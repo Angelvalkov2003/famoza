@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600"><rect x="-100" y="-100" width="1000" height="800" fill="#f1f1f2"/><path d="M0 600 L400 150 L800 600 z" fill="#6b3b2a"/>
+    <rect x="300" y="300" width="200" height="200" fill="#e9e9ea" stroke="#2b2d42" stroke-width="10"/>
+    <rect x="320" y="320" width="160" height="160" fill="#a9c4dd"/><path d="M320 400 h160" stroke="#2b2d42" stroke-width="6"/></svg>
