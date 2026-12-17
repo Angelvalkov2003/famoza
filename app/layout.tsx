@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat } from "next/font/google";
-import { SiteHeader } from "@/components/header/site-header";
-import { SiteFooter } from "@/components/site-footer";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -26,6 +24,7 @@ export const viewport: Viewport = {
   themeColor: "#0b1930",
 };
 
+// Root layout: document shell only. The public site lives in app/(site), the admin in app/admin.
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -33,19 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="bg" className={`${montserrat.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans text-[15px] leading-relaxed">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-navy"
-        >
-          Към съдържанието
-        </a>
-        <SiteHeader />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
-      </body>
+      <body className="flex min-h-full flex-col font-sans text-[15px] leading-relaxed">{children}</body>
     </html>
   );
 }

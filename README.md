@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Famoza – онлайн каталог
 
-## Getting Started
+Каталог с поръчки за Фамоза-7 ЕООД. Next.js 16 + Supabase + Cloudinary, хостинг във Vercel.
+Цялото задание е в [PLAN.md](PLAN.md).
 
-First, run the development server:
+## Пускане локално
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # попълнете стойностите
+npm run dev                  # http://localhost:3000, админ: http://localhost:3000/admin
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Без ключове за Supabase сайтът показва примерните данни от `lib/mock/`, а админът показва какво да се настрои.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supabase (еднократно)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Нов проект в [supabase.com](https://supabase.com) (безплатен план, регион Frankfurt).
+2. **SQL Editor** → пуснете `supabase/migrations/0001_catalog.sql`.
+3. По желание: пуснете и `supabase/seed.sql` (примерни категории, марки и продукти). Генерира се от `lib/mock` с `node scripts/generate-seed.mts`.
+4. **Project Settings → API**: копирайте `Project URL`, `publishable`/`anon` ключа и `service_role` ключа в `.env.local` (и във Vercel → Environment Variables).
 
-## Learn More
+`service_role` ключът дава пълен достъп до базата: само на сървъра, никога с префикс `NEXT_PUBLIC_`.
 
-To learn more about Next.js, take a look at the following resources:
+## Структура
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Път | Какво е |
+|---|---|
+| `app/(site)/` | Публичният сайт: каталог, категории, продукт, количка |
+| `app/admin/` | Админ панел (`/admin`, вход с `ADMIN_PASSWORD`) |
+| `lib/catalog.ts` | Единственият вход към данните за публичния сайт |
+| `lib/admin/` | Сесия, четене и помощни функции за админа |
+| `lib/categories.ts` | Функции за безкрайното дърво от категории |
+| `supabase/migrations/` | Схема на базата и правила за достъп |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Проверки
 
-## Deploy on Vercel
+```bash
+npm run lint
+npm run build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Ако `npm run dev` даде грешка за шрифта веднага след `npm run build`, изтрийте папката `.next` и пуснете отново.

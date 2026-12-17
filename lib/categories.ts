@@ -7,12 +7,16 @@ const bySortOrder = (a: Category, b: Category) =>
   a.sort_order - b.sort_order || a.name.localeCompare(b.name, "bg");
 
 /**
- * Builds the tree from a flat list. Inactive categories hide their whole subtree.
+ * Builds the tree from a flat list. Inactive categories hide their whole subtree
+ * (pass includeInactive for the admin, which must see everything).
  * Orphans (parent missing or inactive) are dropped, and cycles cannot loop forever
  * because each node is attached at most once.
  */
-export function buildTree(categories: readonly Category[]): CategoryNode[] {
-  const active = categories.filter((c) => c.is_active);
+export function buildTree(
+  categories: readonly Category[],
+  { includeInactive = false }: { includeInactive?: boolean } = {},
+): CategoryNode[] {
+  const active = includeInactive ? categories.slice() : categories.filter((c) => c.is_active);
   const childrenOf = new Map<string | null, Category[]>();
   for (const c of active) {
     const list = childrenOf.get(c.parent_id) ?? [];
@@ -88,4 +92,9 @@ export function getAncestors(tree: readonly CategoryNode[], id: string): Categor
 
 export function categoryHref(node: Pick<CategoryNode, "path">): string {
   return `/kategoriya/${node.path.map(encodeURIComponent).join("/")}`;
+}
+
+/** Depth-first flat list with depth, e.g. for an indented <select>. */
+export function flattenTree(tree: readonly CategoryNode[]): CategoryNode[] {
+  return [...walk(tree)];
 }
