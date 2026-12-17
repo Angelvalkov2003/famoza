@@ -5,6 +5,7 @@ import "server-only";
 import { PUBLIC_PRODUCT_COLUMNS } from "@/lib/catalog";
 import { getAdminClient } from "@/lib/supabase/server";
 import type { Brand, Category, Product } from "@/lib/types";
+import { normalizeOrder, ORDER_SELECT, type Order, type OrderStatus } from "@/lib/order-status";
 
 export type AdminCategory = Category & { product_count: number };
 
@@ -83,4 +84,67 @@ export async function getAdminProduct(id: string): Promise<AdminProduct | null> 
     images: [...p.images].sort((a, b) => a.sort_order - b.sort_order),
     files: [...p.files].sort((a, b) => a.sort_order - b.sort_order),
   };
+}
+
+// ───────────── orders and customers ─────────────
+
+export async function getAdminOrders(status?: OrderStatus): Promise<Order[]> {
+  let q = getAdminClient().from("orders").select(ORDER_SELECT).order("created_at", { ascending: false }).limit(300);
+  if (status) q = q.eq("status", status);
+  const { data, error } = await q;
+  if (error) fail("orders", error);
+  return data.map(normalizeOrder);
+}
+
+export async function getAdminOrder(id: string): Promise<Order | null> {
+  const { data, error } = await getAdminClient().from("orders").select(ORDER_SELECT).eq("id", id).maybeSingle();
+  if (error) fail("order", error);
+  return data ? normalizeOrder(data) : null;
+}
+
+export async function countOrdersByStatus(): Promise<Record<OrderStatus, number>> {
+  const { data, error } = await getAdminClient().from("orders").select("status");
+  if (error) fail("order counts", error);
+  const counts = { new: 0, confirmed: 0, ready: 0, completed: 0, cancelled: 0 } as Record<OrderStatus, number>;
+  for (const o of data) counts[o.status as OrderStatus] += 1;
+  return counts;
+}
+
+export type AdminCustomer = {
+  id: string;
+  email: string;
+  account_type: "individual" | "company";
+  first_name: string;
+  last_name: string;
+  phone: string;
+  address: string | null;
+  company_name: string | null;
+  eik: string | null;
+  vat_number: string | null;
+  mol: string | null;
+  company_address: string | null;
+  created_at: string;
+  last_sign_in_at: string | null;
+  order_count: number;
+};
+
+export async function getAdminCustomers(): Promise<AdminCustomer[]> {
+  const db = getAdminClient();
+  const [profiles, orders, users] = await Promise.all([
+    db.from("profiles").select("*").order("created_at", { ascending: false }),
+    db.from("orders").select("user_id").not("user_id", "is", null),
+    db.auth.admin.listUsers({ perPage: 1000 }),
+  ]);
+  if (profiles.error) fail("customers", profiles.error);
+  if (orders.error) fail("customer orders", orders.error);
+  if (users.error) fail("customer e-mails", users.error);
+  const emails = new Map(users.data.users.map((u) => [u.id, { email: u.email ?? "", last: u.last_sign_in_at ?? null }]));
+  const counts = new Map<string, number>();
+  for (const o of orders.data) counts.set(o.user_id, (counts.get(o.user_id) ?? 0) + 1);
+  return profiles.data.map((p) => ({
+    ...p,
+    email: emails.get(p.id)?.email ?? "",
+    last_sign_in_at: emails.get(p.id)?.last ?? null,
+    order_count: counts.get(p.id) ?? 0,
+  }));
 }

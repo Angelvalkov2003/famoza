@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { saveProduct } from "@/app/admin/(panel)/produkti/actions";
 import type { FormState } from "@/lib/admin/form";
 import { stockLabel, VAT_RATE, withoutVat } from "@/lib/format";
@@ -60,7 +61,7 @@ export function ProductForm({
   categories: ParentOption[];
   brands: Brand[];
 }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(saveProduct, { error: null });
+  const [state, onSubmit, pending] = useFormAction<FormState>(saveProduct, { error: null });
   const [name, setName] = useState(product?.name ?? "");
   const [slug, setSlug] = useState(product?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(product));
@@ -74,7 +75,7 @@ export function ProductForm({
   };
 
   return (
-    <form action={action} className="space-y-6">
+    <form onSubmit={onSubmit} className="space-y-6">
       {product && <input type="hidden" name="id" value={product.id} />}
 
       <section className="space-y-5 border border-line bg-white p-5 sm:p-6">

@@ -10,7 +10,7 @@ export function SetupNotice() {
       <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-ink-muted">
         <li>Създайте проект в supabase.com (безплатен план).</li>
         <li>
-          В <strong>SQL Editor</strong> пуснете <code>supabase/migrations/0001_catalog.sql</code>, после по желание{" "}
+          В <strong>SQL Editor</strong> пуснете <code>supabase/schema.sql</code>, после по желание{" "}
           <code>supabase/seed.sql</code> (примерните продукти).
         </li>
         <li>

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Search, User } from "lucide-react";
+import { displayName, getProfile } from "@/lib/account/profile";
 import { getCategoryTree } from "@/lib/catalog";
+import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { Logo } from "@/components/logo";
 import { CartButton } from "./cart-button";
 import { CategoryNav } from "./category-nav";
@@ -31,13 +33,16 @@ function SearchForm({ id, className = "" }: { id: string; className?: string }) 
 }
 
 export async function SiteHeader() {
-  const tree = await getCategoryTree();
+  const [tree, profile] = await Promise.all([getCategoryTree(), getProfile()]);
+  const account = profile ? displayName(profile) : null;
 
   return (
     <header className="on-dark z-40 bg-navy text-white lg:sticky lg:top-0">
-      <p className="bg-navy-800 py-1.5 text-center text-xs text-white/75">
-        Демо версия: продуктите и цените са примерни.
-      </p>
+      {!isSupabaseConfigured && (
+        <p className="bg-navy-800 py-1.5 text-center text-xs text-white/75">
+          Демо версия: продуктите и цените са примерни.
+        </p>
+      )}
 
       <div className="container-page flex h-16 items-center gap-3 lg:h-20 lg:gap-8">
         <MobileCategoryDrawer tree={tree} />
@@ -45,12 +50,12 @@ export async function SiteHeader() {
         <SearchForm id="search-desktop" className="hidden flex-1 md:block lg:max-w-2xl" />
         <nav aria-label="Акаунт и количка" className="ml-auto flex items-center gap-1 sm:gap-2">
           <Link
-            href="/vhod"
+            href={account ? "/profil" : "/vhod"}
             className="flex h-11 items-center gap-2 rounded-xs px-2.5 text-sm font-medium text-white/90 hover:text-white sm:px-3"
           >
             <User className="size-5" aria-hidden="true" />
-            <span className="hidden sm:inline">Вход</span>
-            <span className="sr-only sm:hidden">Вход</span>
+            <span className="hidden max-w-40 truncate sm:inline">{account ?? "Вход"}</span>
+            <span className="sr-only sm:hidden">{account ? "Моят профил" : "Вход"}</span>
           </Link>
           <CartButton />
         </nav>

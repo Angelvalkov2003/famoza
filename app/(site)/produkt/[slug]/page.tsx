@@ -10,14 +10,14 @@ import { getBrands, getCategoryTree, getProductBySlug } from "@/lib/catalog";
 import { categoryHref, getAncestors } from "@/lib/categories";
 import { formatPrice, unitLabel, VAT_RATE, withoutVat } from "@/lib/format";
 import { site } from "@/lib/site";
+import { getViewer } from "@/lib/account/profile";
+import { isSupabaseConfigured } from "@/lib/supabase/server";
 import type { Viewer } from "@/lib/types";
 
-/**
- * DEMO ONLY: `?demo=firma` previews what a company account sees.
- * Stage 4 replaces this with the signed-in user's account type.
- */
-function viewerFrom(sp: Record<string, string | string[] | undefined>): Viewer {
-  return sp.demo === "firma" ? "company" : "guest";
+/** The signed-in account decides. In demo mode (no Supabase) `?demo=firma` previews the company view. */
+async function viewerFrom(sp: Record<string, string | string[] | undefined>): Promise<Viewer> {
+  if (!isSupabaseConfigured) return sp.demo === "firma" ? "company" : "guest";
+  return getViewer();
 }
 
 export async function generateMetadata({ params }: PageProps<"/produkt/[slug]">): Promise<Metadata> {
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/produkt/[slug]">)
 
 export default async function ProductPage({ params, searchParams }: PageProps<"/produkt/[slug]">) {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
-  const viewer = viewerFrom(sp);
+  const viewer = await viewerFrom(sp);
   const [p, tree, brands] = await Promise.all([getProductBySlug(slug, viewer), getCategoryTree(), getBrands()]);
   if (!p) notFound();
 
@@ -167,18 +167,28 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             </a>
           </p>
 
-          <p className="mt-6 text-xs text-ink-muted">
-            Демо преглед:{" "}
-            {viewer === "company" ? (
-              <Link href={`/produkt/${p.slug}`} className="font-semibold text-accent-ink underline">
-                виж като гост
+          {!isSupabaseConfigured ? (
+            <p className="mt-6 text-xs text-ink-muted">
+              Демо преглед:{" "}
+              {viewer === "company" ? (
+                <Link href={`/produkt/${p.slug}`} className="font-semibold text-accent-ink underline">
+                  виж като гост
+                </Link>
+              ) : (
+                <Link href={`/produkt/${p.slug}?demo=firma`} className="font-semibold text-accent-ink underline">
+                  виж като фирма (цени на едро)
+                </Link>
+              )}
+            </p>
+          ) : viewer === "guest" ? (
+            <p className="mt-6 text-xs text-ink-muted">
+              Фирма ли сте?{" "}
+              <Link href="/registratsiya" className="font-semibold text-accent-ink underline">
+                Регистрирайте фирмен акаунт
               </Link>
-            ) : (
-              <Link href={`/produkt/${p.slug}?demo=firma`} className="font-semibold text-accent-ink underline">
-                виж като фирма (цени на едро)
-              </Link>
-            )}
-          </p>
+              , за да виждате цените на едро.
+            </p>
+          ) : null}
         </div>
       </div>
 

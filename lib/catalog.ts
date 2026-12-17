@@ -30,7 +30,7 @@ export function toPublic(p: Product): PublicProduct {
   return rest;
 }
 
-/** Every column the public key may read (see supabase/migrations/0001_catalog.sql). */
+/** Every column the public key may read (see supabase/schema.sql). */
 export const PUBLIC_PRODUCT_COLUMNS =
   "id, sku, name, slug, description, category_id, brand_id, unit, unit_note, dimensions, thickness, color_ral, weight, price_retail, price_on_request, min_qty, stock_status, lead_time_text, is_active, sort_order";
 

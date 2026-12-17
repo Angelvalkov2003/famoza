@@ -1,12 +1,13 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-// Two server-side clients, no user session yet (customer accounts come in stage 4):
+// Two server-side clients without a user session (the customer session client is in ./session.ts):
 //  * public: publishable/anon key, obeys RLS and the column grants (no wholesale prices)
 //  * admin:  service role, bypasses RLS. Only for the admin panel and company pricing.
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+export { url as supabaseUrl, publicKey as supabasePublicKey };
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 /** False until the Supabase keys are filled in; the catalog then falls back to demo data. */

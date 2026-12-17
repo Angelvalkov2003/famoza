@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FolderTree, LayoutDashboard, Package, Tag } from "lucide-react";
+import { ClipboardList, FolderTree, LayoutDashboard, Package, Tag, Users } from "lucide-react";
 
 const items = [
   { href: "/admin", label: "Начало", icon: LayoutDashboard, exact: true },
+  { href: "/admin/poruchki", label: "Поръчки", icon: ClipboardList },
+  { href: "/admin/klienti", label: "Клиенти", icon: Users },
   { href: "/admin/kategorii", label: "Категории", icon: FolderTree },
   { href: "/admin/produkti", label: "Продукти", icon: Package },
   { href: "/admin/marki", label: "Марки", icon: Tag },

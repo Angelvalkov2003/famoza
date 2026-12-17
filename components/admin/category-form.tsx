@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useFormAction } from "@/lib/use-form-action";
 import { X } from "lucide-react";
 import { saveCategory } from "@/app/admin/(panel)/kategorii/actions";
 import type { FormState } from "@/lib/admin/form";
@@ -21,14 +22,14 @@ export function CategoryForm({
   parents: ParentOption[];
   defaultParentId?: string | null;
 }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(saveCategory, { error: null });
+  const [state, onSubmit, pending] = useFormAction<FormState>(saveCategory, { error: null });
   const [name, setName] = useState(category?.name ?? "");
   const [slug, setSlug] = useState(category?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(category));
   const [imageUrl, setImageUrl] = useState(category?.image_url ?? "");
 
   return (
-    <form action={action} className="max-w-2xl space-y-5 border border-line bg-white p-5 sm:p-6">
+    <form onSubmit={onSubmit} className="max-w-2xl space-y-5 border border-line bg-white p-5 sm:p-6">
       {category && <input type="hidden" name="id" value={category.id} />}
 
       <div>
